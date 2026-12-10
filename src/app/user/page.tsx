@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import NoteBox from "@/components/NoteBox";
 import RepoList from "@/components/RepoList";
 import { getRepos, getUser, REPOS_PER_PAGE } from "@/lib/github";
 
@@ -30,7 +31,6 @@ async function Profile({ searchParams }: Props) {
     return <p className="mt-6">Please enter a valid username.</p>;
   }
 
-  // Fetch both at the same time
   const [user, repos] = await Promise.all([
     getUser(username),
     getRepos(username, page),
@@ -51,7 +51,7 @@ async function Profile({ searchParams }: Props) {
           className="h-24 w-24 rounded-full"
           unoptimized
         />
-        <div>
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold">{user.name ?? user.login}</h1>
           <p>@{user.login}</p>
           <p>{user.bio}</p>
@@ -59,10 +59,11 @@ async function Profile({ searchParams }: Props) {
             {user.public_repos} repos · {user.followers} followers ·{" "}
             {user.following} following
           </p>
+          <NoteBox target={user.login} />
         </div>
       </section>
 
-      <RepoList repos={repos ?? []} />
+      <RepoList owner={user.login} repos={repos ?? []} />
 
       <nav className="mt-6 flex justify-between">
         {page > 1 ? <Link href={pageLink(page - 1)}>← Previous</Link> : <span />}

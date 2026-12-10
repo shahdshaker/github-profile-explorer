@@ -1,5 +1,6 @@
 import Form from "next/form";
 import Link from "next/link";
+import NotesList from "@/components/NotesList";
 
 export default function Home() {
   return (
@@ -20,6 +21,7 @@ export default function Home() {
       <Link href="/compare" className="mt-4 inline-block text-[#58a6ff] hover:underline">
         Compare two users →
       </Link>
+      <NotesList />
     </main>
   );
 }

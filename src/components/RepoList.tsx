@@ -1,6 +1,9 @@
+import NoteBox from "@/components/NoteBox";
 import type { GitHubRepo } from "@/lib/github";
 
-export default function RepoList({ repos }: { repos: GitHubRepo[] }) {
+type Props = { owner: string; repos: GitHubRepo[] };
+
+export default function RepoList({ owner, repos }: Props) {
   if (repos.length === 0) return <p className="mt-6">No repositories here.</p>;
 
   return (
@@ -23,6 +26,7 @@ export default function RepoList({ repos }: { repos: GitHubRepo[] }) {
             ⭐ {repo.stargazers_count} · Forks: {repo.forks_count}
             {repo.language && ` · ${repo.language}`}
           </p>
+          <NoteBox target={`${owner}/${repo.name}`} />
         </li>
       ))}
     </ul>
