@@ -1,4 +1,5 @@
 import Form from "next/form";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -16,6 +17,9 @@ export default function Home() {
           Search
         </button>
       </Form>
+      <Link href="/compare" className="mt-4 inline-block text-[#58a6ff] hover:underline">
+        Compare two users →
+      </Link>
     </main>
   );
 }

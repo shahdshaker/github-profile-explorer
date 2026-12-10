@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 
 export const REPOS_PER_PAGE = 30;
+export const COMMIT_WEEKS = 12;
 
 export type GitHubUser = {
   login: string;
@@ -22,9 +23,40 @@ export type GitHubRepo = {
   forks_count: number;
 };
 
+export type UserStats = {
+  login: string;
+  repos: number;
+  followers: number;
+  stars: number;
+  topLanguage: string;
+  commits: number;
+};
+
+type StatsResponse = {
+  data?: {
+    user: {
+      login: string;
+      followers: { totalCount: number };
+      repositories: {
+        totalCount: number;
+        nodes: {
+          stargazerCount: number;
+          primaryLanguage: { name: string } | null;
+        }[];
+      };
+      contributionsCollection: { totalCommitContributions: number };
+    } | null;
+  };
+  errors?: { type?: string; message: string }[];
+};
+
+function authHeaders() {
+  return { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` };
+}
+
 async function githubFetch<T>(path: string): Promise<T | null> {
   const res = await fetch(`https://api.github.com${path}`, {
-    headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` },
+    headers: authHeaders(),
   });
 
   if (res.status === 404) return null;
@@ -44,4 +76,65 @@ export async function getRepos(username: string, page: number) {
   return githubFetch<GitHubRepo[]>(
     `/users/${username}/repos?sort=updated&per_page=${REPOS_PER_PAGE}&page=${page}`,
   );
+}
+
+// One GraphQL request gets every metric for a user
+export async function getUserStats(username: string): Promise<UserStats | null> {
+  "use cache";
+  cacheLife("minutes");
+
+  const from = new Date(Date.now() - COMMIT_WEEKS * 7 * 24 * 60 * 60 * 1000);
+  const query = `
+    query ($login: String!, $from: DateTime!) {
+      user(login: $login) {
+        login
+        followers { totalCount }
+        repositories(
+          first: 100
+          ownerAffiliations: OWNER
+          privacy: PUBLIC
+          orderBy: { field: STARGAZERS, direction: DESC }
+        ) {
+          totalCount
+          nodes { stargazerCount primaryLanguage { name } }
+        }
+        contributionsCollection(from: $from) { totalCommitContributions }
+      }
+    }
+  `;
+
+  const res = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({
+      query,
+      variables: { login: username, from: from.toISOString() },
+    }),
+  });
+  if (!res.ok) throw new Error(`GitHub request failed: ${res.status}`);
+
+  const { data, errors }: StatsResponse = await res.json();
+  if (errors?.some((e) => e.type !== "NOT_FOUND")) {
+    throw new Error(errors[0].message);
+  }
+  const user = data?.user;
+  if (!user) return null;
+
+  const languages = new Map<string, number>();
+  let stars = 0;
+  for (const repo of user.repositories.nodes) {
+    stars += repo.stargazerCount;
+    const language = repo.primaryLanguage?.name;
+    if (language) languages.set(language, (languages.get(language) ?? 0) + 1);
+  }
+  const top = [...languages].sort((a, b) => b[1] - a[1])[0];
+
+  return {
+    login: user.login,
+    repos: user.repositories.totalCount,
+    followers: user.followers.totalCount,
+    stars,
+    topLanguage: top?.[0] ?? "None",
+    commits: user.contributionsCollection.totalCommitContributions,
+  };
 }
