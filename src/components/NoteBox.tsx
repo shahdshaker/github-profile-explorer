@@ -1,5 +1,6 @@
 "use client";
 
+import { NoteIcon } from "@/components/Icons";
 import { saveNote, useNotes } from "@/lib/notes";
 
 export default function NoteBox({ target }: { target: string }) {
@@ -7,8 +8,9 @@ export default function NoteBox({ target }: { target: string }) {
 
   return (
     <details className="mt-3">
-      <summary className="cursor-pointer text-sm text-[#58a6ff]">
-        {saved ? "📝 Note saved (edit)" : "📝 Add note"}
+      <summary className="flex cursor-pointer items-center gap-1.5 text-sm text-[#58a6ff]">
+        <NoteIcon />
+        {saved ? "Note saved (edit)" : "Add note"}
       </summary>
       <form
         onSubmit={(e) => {

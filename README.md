@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GitHub Profile Explorer
 
-## Getting Started
+A Next.js app for exploring GitHub profiles. Search for a user, browse their repositories, compare two developers, and get AI-powered insights.
 
-First, run the development server:
+**Live demo:** https://github-profile-explorer-cyan.vercel.app
+
+## Features
+
+- **Profile search:** enter a username to see the avatar, bio, followers, following, and public repository count.
+- **Repository list:** paginated (30 per page) with description, language, stars, and forks.
+- **Compare two users:** repositories, followers, stars, top language, and commit frequency over the last 12 weeks.
+- **AI profile summary:** the app calculates the statistics, and an LLM summarizes strengths and suggestions from them.
+- **AI repository chat:** ask questions about a repository. Answers are grounded in its README, file structure, and recent commits. Responses stream in, and the history is saved per repository.
+- **Notes:** save notes about a profile or a repository. All notes are shown on the home page.
+
+## Tech stack
+
+- Next.js (App Router) and TypeScript
+- Tailwind CSS
+- GitHub REST and GraphQL APIs
+- Groq API (`openai/gpt-oss-120b`) for the AI features
+- Deployed on Vercel
+
+## Getting started
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create a `.env.local` file in the project root:
+
+```bash
+GITHUB_TOKEN=
+GROQ_API_KEY=
+```
+
+- `GITHUB_TOKEN`: a fine-grained personal access token with public repository read access. It raises the GitHub rate limit from 60 to 5,000 requests per hour.
+- `GROQ_API_KEY`: an API key from the Groq console.
+
+3. Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Design decisions
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Server-side API calls.** GitHub and Groq requests run on the server, so tokens never reach the browser.
+- **Caching.** GitHub responses are cached for a few minutes, and AI summaries are cached for a day, which reduces API usage.
+- **Parallel requests.** The profile and repositories are fetched together, and both users in a comparison are fetched at the same time.
+- **One request for statistics.** Comparison metrics come from a single GraphQL query instead of many REST calls.
+- **Grounded AI answers.** The chat prompt includes the repository's real data and instructs the model to say when the context is not enough. Repository text is treated as data, not as instructions.
+- **Streaming.** Chat responses stream from the Groq API through a route handler to the UI.
+- **Input validation.** Usernames and repository names are validated on the client and on the server.
+- **Notes and chat history in `localStorage`.** They persist per browser without accounts or a database. They are not synced across devices.
 
-## Learn More
+## Limitations
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Comparison and AI summaries work for personal accounts, not organizations.
+- Stars and top language are calculated from a user's top 100 repositories.
+- Commit counts come from GitHub's contribution data for the last 12 weeks.
+- The Groq free tier has request limits, so AI features may be temporarily unavailable under heavy use.
