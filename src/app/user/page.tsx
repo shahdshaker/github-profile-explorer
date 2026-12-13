@@ -178,7 +178,7 @@ async function Profile({ searchParams }: Props) {
             Save personal notes about this GitHub profile.
           </p>
         </div>
-        <NoteBox target={user.login} />
+        <NoteBox key={user.login} target={user.login} />
       </section>
 
       <section>

@@ -1,4 +1,3 @@
-
 import { cacheLife } from "next/cache";
 
 export const REPOS_PER_PAGE = 30;

@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 const KEY = "notes";
 const EVENT = "notes-change";
 
+// Keys are "username" for profiles and "username/repo" for repositories
 export type Notes = Record<string, string>;
 
 function subscribe(onChange: () => void) {
@@ -31,11 +32,7 @@ function parse(raw: string): Notes {
   try {
     const result = JSON.parse(raw);
 
-    if (
-      result &&
-      typeof result === "object" &&
-      !Array.isArray(result)
-    ) {
+    if (result && typeof result === "object" && !Array.isArray(result)) {
       return result as Notes;
     }
 
@@ -46,16 +43,13 @@ function parse(raw: string): Notes {
 }
 
 export function useNotes() {
-  const raw = useSyncExternalStore(
-    subscribe,
-    readRaw,
-    () => "{}"
-  );
+  const raw = useSyncExternalStore(subscribe, readRaw, () => "{}");
 
   return parse(raw);
 }
 
-export function saveNote(target: string, text: string) {
+// Returns true when the browser accepted the change
+export function saveNote(target: string, text: string): boolean {
   const notes = parse(readRaw());
   const cleanedText = text.trim();
 
@@ -70,7 +64,6 @@ export function saveNote(target: string, text: string) {
     window.dispatchEvent(new Event(EVENT));
     return true;
   } catch {
-    alert("Could not save the note in this browser.");
     return false;
   }
 }

@@ -1,6 +1,7 @@
-import Form from "next/form";
 import Link from "next/link";
+import NotesBadge from "@/components/NotesBadge";
 import NotesList from "@/components/NotesList";
+import SearchForm from "@/components/SearchForm";
 
 export default function Home() {
   return (
@@ -10,12 +11,15 @@ export default function Home() {
           <span className="text-green-500">GitHub</span> Explorer
         </Link>
 
-        <Link
-          href="/compare"
-          className="rounded-lg border border-[#30363d] px-4 py-2 text-sm font-medium transition hover:border-green-500 hover:text-green-400"
-        >
-          Compare users
-        </Link>
+        <div className="flex items-center gap-3">
+          <NotesBadge />
+          <Link
+            href="/compare"
+            className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-500"
+          >
+            Compare users
+          </Link>
+        </div>
       </header>
 
       <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center text-center">
@@ -35,38 +39,33 @@ export default function Home() {
           and get AI-powered insights about their work.
         </p>
 
-        <Form
-          action="/user"
-          className="mt-10 flex w-full flex-col gap-3 sm:flex-row"
-        >
-          <input
-            name="username"
-            placeholder="Enter a GitHub username..."
-            aria-label="GitHub username"
-            required
-            className="min-w-0 flex-1 rounded-xl border border-[#30363d] bg-[#161b22] px-5 py-4 text-white outline-none transition placeholder:text-gray-500 focus:border-green-500 focus:ring-2 focus:ring-green-500/20"
-          />
-
-          <button
-            type="submit"
-            className="rounded-xl bg-green-600 px-7 py-4 font-semibold text-white transition hover:bg-green-500"
-          >
-            Explore Profile →
-          </button>
-        </Form>
+        <SearchForm />
 
         <p className="mt-4 text-sm text-gray-500">
           Try searching for a GitHub username like{" "}
-          <Link
-            href="/user?username=octocat"
-            className="font-medium text-gray-300 underline-offset-2 hover:text-green-400 hover:underline"
-          >
-            octocat
-          </Link>
+          <span className="font-medium text-gray-300">octocat</span>
         </p>
+
+        <Link
+          href="/compare"
+          className="mt-8 flex w-full flex-col items-center justify-between gap-1 rounded-xl border border-[#30363d] bg-[#161b22] px-5 py-4 text-left transition hover:border-green-500 sm:flex-row"
+        >
+          <span>
+            <span className="block font-semibold text-white">
+              Compare two developers
+            </span>
+            <span className="block text-sm text-gray-400">
+              Repositories, followers, stars, languages and commit activity.
+            </span>
+          </span>
+          <span className="font-semibold text-green-400">Compare users →</span>
+        </Link>
       </section>
 
-      <section className="mt-16 border-t border-[#30363d] pt-8 empty:hidden">
+      <section
+        id="notes"
+        className="mt-16 scroll-mt-8 border-t border-[#30363d] pt-8 empty:hidden"
+      >
         <NotesList />
       </section>
 

@@ -1,8 +1,9 @@
-
 "use client";
 
 import Link from "next/link";
-import { saveNote, useNotes } from "@/lib/notes";
+import DeleteNoteButton from "@/components/DeleteNoteButton";
+import { NoteIcon } from "@/components/Icons";
+import { useNotes } from "@/lib/notes";
 
 export default function NotesList() {
   const notes = useNotes();
@@ -11,11 +12,15 @@ export default function NotesList() {
   if (entries.length === 0) return null;
 
   return (
-    <section className="mt-12">
+    <section>
       <div className="mb-5">
-        <h2 className="text-xl font-semibold">Your Saved Notes</h2>
+        <h2 className="flex items-center gap-2 text-xl font-semibold">
+          <NoteIcon className="h-5 w-5 text-blue-400" />
+          Your Saved Notes ({entries.length})
+        </h2>
         <p className="mt-1 text-sm text-gray-400">
-          Your notes about GitHub profiles and repositories.
+          Your notes about GitHub profiles and repositories. They are saved in
+          this browser and shown every time you open the app.
         </p>
       </div>
 
@@ -46,14 +51,9 @@ export default function NotesList() {
                 {text}
               </p>
 
-              <button
-                type="button"
-                onClick={() => saveNote(target, "")}
-                className="mt-4 text-sm text-red-400 transition hover:text-red-300"
-                aria-label={`Delete note for ${target}`}
-              >
-                Delete note
-              </button>
+              <div className="mt-4">
+                <DeleteNoteButton target={target} />
+              </div>
             </li>
           );
         })}
