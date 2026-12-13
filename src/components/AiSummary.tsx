@@ -44,8 +44,7 @@ export default function AiSummary({ username }: { username: string }) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2 text-[#a371f7]">
-            <SparklesIcon className="h-5 w-5" />
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="text-lg font-semibold text--[#a371f7]">
               AI Profile Summary
             </h2>
           </div>

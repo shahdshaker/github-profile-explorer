@@ -3,6 +3,8 @@ import { cacheLife } from "next/cache";
 export const REPOS_PER_PAGE = 30;
 export const COMMIT_WEEKS = 12;
 
+const MAX_TREE_ITEMS = 200;
+
 export type GitHubUser = {
   login: string;
   name: string | null;
@@ -109,7 +111,8 @@ async function githubFetch<T>(path: string): Promise<T | null> {
     headers: authHeaders(),
   });
 
-  if (res.status === 404) return null;
+  // 404: not found. 409: the repository is empty (no commits yet).
+  if (res.status === 404 || res.status === 409) return null;
 
   if (!res.ok) {
     throw new Error(`GitHub request failed: ${res.status}`);
@@ -282,9 +285,11 @@ export async function getRepositoryContext(
     ),
   ]);
 
-  const fileStructure = (tree?.tree ?? [])
+  const allItems = tree?.tree ?? [];
+
+  const fileStructure = allItems
     .filter((item) => item.type === "blob" || item.type === "tree")
-    .slice(0, 100)
+    .slice(0, MAX_TREE_ITEMS)
     .map((item) =>
       item.type === "tree" ? `${item.path}/` : item.path
     );
@@ -303,6 +308,8 @@ export async function getRepositoryContext(
     readme: readme.slice(0, 12000),
     fileStructure,
     recentCommits,
-    structureTruncated: tree?.truncated ?? false,
+    // True when GitHub cut the list or we kept only the first part of it
+    structureTruncated:
+      (tree?.truncated ?? false) || allItems.length > MAX_TREE_ITEMS,
   };
 }
