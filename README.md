@@ -2,7 +2,7 @@
 
 A Next.js app for exploring GitHub profiles. Search for a user, browse their repositories, compare two developers, and get AI-powered insights.
 
-**Live demo:** https://github-profile-explorer-cyan.vercel.app
+**Live demo:** https://github-profile-explorer-ai.vercel.app
 
 ## Features
 
