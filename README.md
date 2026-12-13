@@ -32,8 +32,8 @@ npm install
 2. Create a `.env.local` file in the project root:
 
 ```bash
-GITHUB_TOKEN=
-GROQ_API_KEY=
+GITHUB_TOKEN=your_github_token
+GROQ_API_KEY=your_groq_api_key
 ```
 
 - `GITHUB_TOKEN`: a fine-grained personal access token with public repository read access. It raises the GitHub rate limit from 60 to 5,000 requests per hour.
